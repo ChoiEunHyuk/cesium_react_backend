@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.backend.mapper.CrbEmssMapper">
+
+    <select id="findCrbEmssList" resultType="com.example.backend.dto.CrbEmssDto$Sgg">
+        SELECT adm_sect_c, sgg_nm
+        FROM goyang.tb_crb_sgg
+        WHERE adm_sect_c LIKE '4128%'
+        ORDER BY adm_sect_c
+    </select>
+
+    <select id="findBjdList" parameterType="String" resultType="com.example.backend.dto.CrbEmssDto$Bjd">
+        SELECT bjd_cd, bjd_nm
+        FROM goyang.tb_crb_bjd
+        WHERE bjd_cd LIKE #{sggCode} || '%'
+        ORDER BY bjd_cd
+    </select>
+
+    <select id="findUseYmList" resultType="String">
+        SELECT DISTINCT use_ym
+        FROM goyang.${tableName}
+        WHERE pnu LIKE #{pnuCode} || '%'
+        ORDER BY use_ym
+    </select>
+
+
+    <select id="findParcelByPnu" resultType="com.example.backend.dto.CrbEmssDto$ParcelCoordResult">
+        SELECT
+            a.pnu,
+            b.lot_address,
+            b.usage_kwh,
+            b.usage_kwh::numeric * 0.0004173 AS elec_co2
+        FROM goyang.tb_crb_goyang_cadastral a
+        LEFT JOIN goyang.tb_crb_energy_usage_elec b
+            ON a.pnu = b.pnu AND b.use_ym = #{useYm}
+        WHERE a.pnu = #{pnu}
+    </select>
+
+
+    <select id="findGasParcelByPnu" resultType="com.example.backend.dto.CrbEmssDto$GasParcelResult">
+        SELECT
+            a.pnu,
+            b.lot_address,
+            b.usage_kwh,
+            b.usage_kwh::numeric * 0.0002011 AS gas_co2
+        FROM goyang.tb_crb_goyang_cadastral a
+        LEFT JOIN goyang.tb_crb_energy_usage_gas b
+            ON a.pnu = b.pnu AND b.use_ym = #{useYm}
+        WHERE a.pnu = #{pnu}
+    </select>
+
+    <select id="findParcelGeom" resultType="com.example.backend.dto.CrbEmssDto$ParcelGeom">
+        SELECT ST_AsGeoJSON(geom) AS geom
+        FROM goyang.tb_crb_goyang_cadastral
+        WHERE pnu = #{pnu}
+    </select>
+
+</mapper>

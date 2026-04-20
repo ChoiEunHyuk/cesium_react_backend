@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.backend.mapper.CrbAbsorptionMapper">
+
+    <select id="findForestGeom" resultType="com.example.backend.dto.CrbAbsorptionDto$ForestGeom">
+        SELECT ST_AsGeoJSON(geom) AS geom
+        FROM goyang.tb_crb_goyang_forest_5k
+        WHERE gid = #{gid}
+    </select>
+
+</mapper>
